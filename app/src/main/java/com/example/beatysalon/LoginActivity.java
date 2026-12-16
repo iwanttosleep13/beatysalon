@@ -7,12 +7,15 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import com.example.beatysalon.ui.LoginViewModel;
 
 public class LoginActivity extends AppCompatActivity {
 
     // Пароль мастера. Поменяйте на свой
     private static final String ADMIN_PASSWORD = BuildConfig.ADMIN_PASSWORD;
 
+    private LoginViewModel model;
     private EditText editName;
     private EditText editPhone;
     private EditText editPassword;
@@ -24,9 +27,11 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        model = new ViewModelProvider(this).get(LoginViewModel.class);
         editName = findViewById(R.id.editName);
         editPhone = findViewById(R.id.editPhone);
         editPassword = findViewById(R.id.editPassword);
+        editPassword.setSaveEnabled(false);
         buttonClient = findViewById(R.id.buttonClient);
         buttonAdmin = findViewById(R.id.buttonAdmin);
 
@@ -44,17 +49,17 @@ public class LoginActivity extends AppCompatActivity {
             String password = editPassword.getText().toString();
 
             if (password.isEmpty()) {
-                editPassword.setError("Введите пароль");
+                editPassword.setError(getString(R.string.ui_f741291a0a));
                 editPassword.requestFocus();
                 return;
             }
 
             if (ADMIN_PASSWORD.isEmpty() || !password.equals(ADMIN_PASSWORD)) {
-                editPassword.setError("Неверный пароль");
+                editPassword.setError(getString(R.string.ui_2af151e0da));
                 editPassword.requestFocus();
                 Toast.makeText(
                         LoginActivity.this,
-                        "Неверный пароль",
+                        getString(R.string.ui_2af151e0da),
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -71,25 +76,25 @@ public class LoginActivity extends AppCompatActivity {
         String phone = editPhone.getText().toString().trim();
 
         if (name.isEmpty()) {
-            editName.setError("Введите имя");
+            editName.setError(getString(R.string.ui_4098056e62));
             editName.requestFocus();
             return false;
         }
 
-        if (!name.matches("[А-Яа-яЁёA-Za-z -]+")) {
-            editName.setError("Введите имя буквами");
+        if (!model.validName(name)) {
+            editName.setError(getString(R.string.ui_40ad10f748));
             editName.requestFocus();
             return false;
         }
 
         if (phone.isEmpty()) {
-            editPhone.setError("Введите номер телефона");
+            editPhone.setError(getString(R.string.ui_f5c752d2cb));
             editPhone.requestFocus();
             return false;
         }
 
-        if (!phone.matches("\\+?[0-9]{7,15}")) {
-            editPhone.setError("Введите корректный номер телефона");
+        if (!model.validPhone(phone)) {
+            editPhone.setError(getString(R.string.ui_a2450bc830));
             editPhone.requestFocus();
             return false;
         }

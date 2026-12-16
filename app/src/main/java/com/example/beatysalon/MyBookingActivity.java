@@ -1,128 +1,65 @@
 package com.example.beatysalon;
+
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.TextView;
-import android.widget.Toast;
-
+import android.widget.*;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import com.example.beatysalon.data.BookingRecord;
+import com.example.beatysalon.ui.MyBookingViewModel;
 
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
+/** Displays live booking details and confirms cancellation. */
 public class MyBookingActivity extends AppCompatActivity {
-    TextView textRecords;
-    Button buttonCancel;
-    Button buttonBack;
+    private TextView records;
+    private Button cancel;
+    private MyBookingViewModel model;
+    private SharedPreferences prefs;
 
-    FirebaseFirestore db;
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_my_booking);
-
-        textRecords = findViewById(R.id.textRecords);
-        buttonCancel = findViewById(R.id.buttonCancel);
-        buttonBack = findViewById(R.id.buttonBack);
-
-        db = FirebaseFirestore.getInstance();
-
-        showBooking();
-        checkBookingStillExists();
-
-        buttonCancel.setOnClickListener(v -> cancelBooking());
-
-        buttonBack.setOnClickListener(v -> finish());
+        records = findViewById(R.id.textRecords);
+        cancel = findViewById(R.id.buttonCancel);
+        prefs = getSharedPreferences("booking",MODE_PRIVATE);
+        model = new ViewModelProvider(this).get(MyBookingViewModel.class);
+        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
+        cancel.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.ui_32b1adc0f0)).setMessage(getString(R.string.ui_400be770bb))
+                .setPositiveButton(getString(R.string.ui_d5e3f6c438),(d,w) -> cancel())
+                .setNegativeButton(getString(R.string.ui_1a9fb1f3cf),null).show());
     }
-    private void showBooking() {
-        SharedPreferences preferences =
-                getSharedPreferences("booking", MODE_PRIVATE);
-        String name = preferences.getString("name", "");
-        String date = preferences.getString("date", "");
-        String time = preferences.getString("time", "");
-        String service = preferences.getString("service", "");
+    @Override protected void onResume() { super.onResume(); load(); }
 
-        if (name.isEmpty()) {
-            textRecords.setText("У вас пока нет записей");
-            buttonCancel.setEnabled(false);
-        } else {
-            textRecords.setText(
-                    "Услуга: " + service +
-                            "\nИмя: " + name +
-                            "\nДата: " + date +
-                            "\nВремя: " + time
-            );
-
-            buttonCancel.setEnabled(true);
-        }
-    }
-    private void cancelBooking() {
-        SharedPreferences preferences =
-                getSharedPreferences("booking", MODE_PRIVATE);
-        String id = preferences.getString("id", "");
-
-        if (id.isEmpty()) {
-            Toast.makeText(this,
-                    "Запись не найдена",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-        buttonCancel.setEnabled(false);
-
-        DocumentReference bookingRef =
-                db.collection("bookings").document(id);
-        db.runTransaction(transaction -> {
-            DocumentSnapshot bookingSnapshot =
-                    transaction.get(bookingRef);
-            if (!bookingSnapshot.exists()) {
-                return false;
-            }
-            String slotId = bookingSnapshot.getString("slotId");
-            DocumentReference slotRef = null;
-            DocumentSnapshot slotSnapshot = null;
-            if (slotId != null && !slotId.isEmpty()) {
-                slotRef = db.collection("available_slots")
-                        .document(slotId);
-
-                slotSnapshot = transaction.get(slotRef);
-            }
-            if (slotRef != null && slotSnapshot != null
-                    && slotSnapshot.exists()) {
-                transaction.update(slotRef, "isBooked", false);
-            }
-            transaction.delete(bookingRef);
-            return true;
-        }).addOnSuccessListener(result -> {
-            preferences.edit().clear().apply();
-            textRecords.setText("У вас пока нет записей");
-            buttonCancel.setEnabled(false);
-            Toast.makeText(this,
-                    result ? "Запись отменена. Время снова свободно!"
-                            : "Эта запись уже отсутствует",
-                    Toast.LENGTH_LONG).show();
-        }).addOnFailureListener(e -> {
-            buttonCancel.setEnabled(true);
-
-            Toast.makeText(this,
-                    "Ошибка отмены: " + e.getMessage(),
-                    Toast.LENGTH_LONG).show();
+    private void load() {
+        String id = prefs.getString("id","");
+        if (id.isEmpty()) { empty(); return; }
+        cancel.setEnabled(false); records.setText(getString(R.string.ui_149c088bf1));
+        model.load(id).addOnSuccessListener(this, b -> {
+            if (b == null) { prefs.edit().clear().apply(); empty(); return; }
+            show(b);
+        }).addOnFailureListener(this,e -> {
+            records.setText(getString(R.string.ui_d1e50b8c62));
+            cancel.setEnabled(true);
         });
     }
-    private void checkBookingStillExists() {
-        SharedPreferences preferences =
-                getSharedPreferences("booking", MODE_PRIVATE);
-        String id = preferences.getString("id", "");
-        if (id.isEmpty()) {
-            return;
-        }
-        db.collection("bookings")
-                .document(id)
-                .get()
-                .addOnSuccessListener(snapshot -> {
-                    if (!snapshot.exists()) {
-                        preferences.edit().clear().apply();
-                        showBooking();
-                    }
-                });
+
+    private void show(BookingRecord b) {
+        records.setText(getString(R.string.ui_60de379410)+b.service+getString(R.string.ui_6a9a1e08d5)+b.name+getString(R.string.ui_76ace56a19)+b.date+getString(R.string.ui_d997dd55d9)+b.time);
+        cancel.setEnabled(true);
+    }
+
+    private void empty() { records.setText(getString(R.string.ui_e9de2c0e67)); cancel.setEnabled(false); }
+
+    private void cancel() {
+        String id = prefs.getString("id","");
+        if (id.isEmpty()) { empty(); return; }
+        cancel.setEnabled(false);
+        model.cancel(id).addOnSuccessListener(result -> {
+            prefs.edit().clear().apply();
+            if (!isDestroyed()) { empty(); Toast.makeText(this,getString(R.string.ui_1b1eeac9e9),Toast.LENGTH_SHORT).show(); }
+        }).addOnFailureListener(this,e -> {
+            cancel.setEnabled(true); Toast.makeText(this,getString(R.string.ui_784e0181c8),Toast.LENGTH_LONG).show();
+        });
     }
 }

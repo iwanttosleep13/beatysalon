@@ -1,69 +1,53 @@
 package com.example.beatysalon;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.widget.Button;
-
+import android.widget.*;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import com.example.beatysalon.data.*;
+import com.example.beatysalon.ui.CatalogViewModel;
+import java.util.List;
 
+/** Client menu renders enabled services from the catalog. */
 public class MainActivity extends AppCompatActivity {
-
-    Button buttonManicure;
-    Button buttonPedicure;
-    Button buttonAvailableDates;
-    Button buttonRecords;
-    Button buttonBack;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    private LinearLayout services;
+    private CatalogViewModel model;
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_main);
-
-        buttonManicure = findViewById(R.id.buttonManicure);
-        buttonPedicure = findViewById(R.id.buttonPedicure);
-        buttonAvailableDates = findViewById(R.id.buttonAvailableDates);
-        buttonRecords = findViewById(R.id.buttonRecords);
-        buttonBack = findViewById(R.id.buttonBack);
-
-        // Переход к записи на маникюр
-        buttonManicure.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    BookingActivity.class
-            );
-            intent.putExtra("service", "Маникюр");
-            startActivity(intent);
-        });
-
-        // Переход к записи на педикюр
-        buttonPedicure.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    BookingActivity.class
-            );
-            intent.putExtra("service", "Педикюр");
-            startActivity(intent);
-        });
-
-        // Переход к свободным окнам
-        buttonAvailableDates.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    AvailableDatesActivity.class
-            );
-            startActivity(intent);
-        });
-
-        // Переход к своим записям
-        buttonRecords.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    MyBookingActivity.class
-            );
-            startActivity(intent);
-        });
-
-        // Возврат на предыдущий экран
-        buttonBack.setOnClickListener(v -> finish());
+        services=findViewById(R.id.serviceContainer);
+        model=new ViewModelProvider(this).get(CatalogViewModel.class);
+        findViewById(R.id.buttonAvailableDates).setOnClickListener(v->open(AvailableDatesActivity.class));
+        findViewById(R.id.buttonRecords).setOnClickListener(v->open(MyBookingActivity.class));
+        findViewById(R.id.buttonBack).setOnClickListener(v->finish());
     }
+    @Override protected void onResume() {
+        super.onResume();
+        model.load().addOnSuccessListener(this,value->render(value.isEmpty()?ServiceRepository.defaults():value))
+                .addOnFailureListener(this,e->{
+                    services.removeAllViews();TextView text=new TextView(this);
+                    text.setText(getString(R.string.ui_bfb52a7923));text.setTextColor(0xFFE3DBC6);
+                    services.addView(text);
+                });
+    }
+    private void render(List<SalonService> list) {
+        services.removeAllViews();
+        for(SalonService service:list) if(service.active){
+            Button button=new Button(this);button.setText(service.name);button.setTextColor(0xFFFFFFFF);
+            button.setTextSize(17);button.setBackgroundTintList(ColorStateList.valueOf(0xFF85865B));
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+            params.bottomMargin=(int)(12*getResources().getDisplayMetrics().density);button.setLayoutParams(params);
+            button.setOnClickListener(v->{
+                Intent i=new Intent(this,BookingActivity.class);
+                i.putExtra("service",service.name);i.putExtra("serviceId",service.id);startActivity(i);
+            });
+            services.addView(button);
+        }
+        if(services.getChildCount()==0){
+            TextView empty=new TextView(this);empty.setText(getString(R.string.ui_2b56b80c58));empty.setTextColor(0xFFE3DBC6);services.addView(empty);
+        }
+    }
+    private void open(Class<?> screen){startActivity(new Intent(this,screen));}
 }
