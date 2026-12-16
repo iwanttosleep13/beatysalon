@@ -1,0 +1,24 @@
+digraph data {
+ graph [charset="UTF-8", rankdir=LR, bgcolor="white", pad=0.2, nodesep=0.55, ranksep=0.7];
+ node [shape=plain, fontname="DejaVu Sans", fontsize=12];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#444444", arrowsize=0.85];
+ slots [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#555555">
+ <TR><TD BGCOLOR="#E9E9E9" ALIGN="LEFT"><B>available_slots</B></TD></TR>
+ <TR><TD ALIGN="LEFT">ID документа</TD></TR>
+ <TR><TD ALIGN="LEFT">date: String</TD></TR>
+ <TR><TD ALIGN="LEFT">time: String</TD></TR>
+ <TR><TD ALIGN="LEFT">isBooked: Boolean</TD></TR>
+ </TABLE>>];
+ bookings [label=<
+ <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#555555">
+ <TR><TD BGCOLOR="#E9E9E9" ALIGN="LEFT"><B>bookings</B></TD></TR>
+ <TR><TD ALIGN="LEFT">ID документа</TD></TR>
+ <TR><TD ALIGN="LEFT">slotId: String</TD></TR>
+ <TR><TD ALIGN="LEFT">service: String</TD></TR>
+ <TR><TD ALIGN="LEFT">name: String</TD></TR>
+ <TR><TD ALIGN="LEFT">date: String</TD></TR>
+ <TR><TD ALIGN="LEFT">time: String</TD></TR>
+ </TABLE>>];
+ bookings -> slots [label="slotId → ID", headlabel="1", taillabel="0..1", labeldistance=1.3];
+}
