@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="20dp"
-            android:text="Салон красоты"
+            android:text="@string/ui_101859363b"
             android:textColor="#E3DBC6"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -27,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="25dp"
-            android:text="Выберите услугу"
+            android:text="@string/ui_2e1ff6529d"
             android:textColor="#E3DBC6"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:backgroundTint="#85865B"
-            android:text="Свободные окна"
+            android:text="@string/ui_5b04817367"
             android:textColor="#FFFFFF"
             android:textSize="17sp" />
 
@@ -54,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:backgroundTint="#85865B"
-            android:text="Мои записи"
+            android:text="@string/ui_9874f553b4"
             android:textColor="#FFFFFF"
             android:textSize="17sp" />
 
@@ -64,7 +64,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:backgroundTint="#596044"
-            android:text="Назад"
+            android:text="@string/ui_1a9fb1f3cf"
             android:textColor="#FFFFFF"
             android:textSize="17sp" />
 
@@ -75,7 +75,7 @@
             android:layout_marginTop="32dp"
             android:layout_marginBottom="16dp"
             android:adjustViewBounds="true"
-            android:contentDescription="Прайс-лист"
+            android:contentDescription="@string/ui_9ab53b3ae9"
             android:src="@drawable/price2" />
 
     </LinearLayout>

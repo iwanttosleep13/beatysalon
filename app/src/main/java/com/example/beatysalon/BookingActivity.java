@@ -57,19 +57,19 @@ public class BookingActivity extends AppCompatActivity {
             slots = value;
             dateValues.clear();
             for (TimeSlot slot : slots) if (!dateValues.contains(slot.date)) dateValues.add(slot.date);
-            List<String> labels = new ArrayList<>(); labels.add("Выберите дату"); labels.addAll(dateValues);
+            List<String> labels = new ArrayList<>(); labels.add(getString(R.string.ui_c667a7a6cc)); labels.addAll(dateValues);
             dates.setAdapter(adapter(labels));
             int index = dateValues.indexOf(restoreDate);
             dates.setSelection(index < 0 ? 0 : index + 1);
             showTimes(index < 0 ? "" : restoreDate);
-            if (slots.isEmpty()) toast("Пока нет свободных окон");
+            if (slots.isEmpty()) toast(getString(R.string.ui_5c1f7f9d4d));
             submit.setEnabled(!slots.isEmpty() && !submitting);
-        }).addOnFailureListener(this, e -> toast("Не удалось загрузить свободные окна"));
+        }).addOnFailureListener(this, e -> toast(getString(R.string.ui_f2a3feb263)));
     }
 
     private void showTimes(String date) {
         selected = new ArrayList<>();
-        List<String> labels = new ArrayList<>(); labels.add("Выберите время");
+        List<String> labels = new ArrayList<>(); labels.add(getString(R.string.ui_25d48a345f));
         int restore = 0;
         for (TimeSlot slot : slots) if (slot.date.equals(date)) {
             selected.add(slot); labels.add(slot.time);
@@ -87,12 +87,12 @@ public class BookingActivity extends AppCompatActivity {
     private void book() {
         String client = name.getText().toString().trim();
         int index = times.getSelectedItemPosition()-1;
-        if (!model.validName(client)) { name.setError("Введите имя буквами"); return; }
-        if (service.id.isEmpty() || service.name.isEmpty()) { toast("Выберите услугу"); return; }
-        if (submitting || index < 0 || index >= selected.size()) { toast("Выберите дату и время"); return; }
+        if (!model.validName(client)) { name.setError(getString(R.string.ui_40ad10f748)); return; }
+        if (service.id.isEmpty() || service.name.isEmpty()) { toast(getString(R.string.ui_2e1ff6529d)); return; }
+        if (submitting || index < 0 || index >= selected.size()) { toast(getString(R.string.ui_c22c558871)); return; }
         // There is one local booking ID; prevent accidentally losing a previous booking.
         if (!getSharedPreferences("booking", MODE_PRIVATE).getString("id","").isEmpty()) {
-            toast("Сначала отмените предыдущую запись в разделе «Мои записи»"); return;
+            toast(getString(R.string.ui_4c6c982844)); return;
         }
         attach(model.book(client,service,selected.get(index)));
     }
@@ -102,9 +102,9 @@ public class BookingActivity extends AppCompatActivity {
         // Unscoped persist prevents loss if the screen rotates during the transaction.
         android.content.Context application=getApplicationContext();
         pending.addOnSuccessListener(record -> persist(application,record));
-        pending.addOnSuccessListener(this,record -> {model.clearPending();toast("Вы успешно записались!");finish();})
+        pending.addOnSuccessListener(this,record -> {model.clearPending();toast(getString(R.string.ui_9192c3fc30));finish();})
                 .addOnFailureListener(this,e -> {
-                    model.clearPending();submitting=false;toast("Не удалось записаться: "+e.getLocalizedMessage());load();
+                    model.clearPending();submitting=false;toast(getString(R.string.ui_a28e18be7d)+e.getLocalizedMessage());load();
                 });
     }
 

@@ -20,12 +20,12 @@ public class AvailableDatesActivity extends AppCompatActivity {
     }
     @Override protected void onResume() {
         super.onResume();
-        content.setText("Загрузка свободных окон...");
+        content.setText(getString(R.string.ui_dcd46bd7f3));
         model.load().addOnSuccessListener(this, slots -> {
-            if (slots.isEmpty()) { content.setText("Пока нет свободных окон"); return; }
-            StringBuilder text = new StringBuilder("Свободные даты и время:\n\n");
+            if (slots.isEmpty()) { content.setText(getString(R.string.ui_5c1f7f9d4d)); return; }
+            StringBuilder text = new StringBuilder(getString(R.string.ui_4d2ccaa325));
             for (TimeSlot slot : slots) text.append("• ").append(slot).append("\n");
             content.setText(text.toString());
-        }).addOnFailureListener(this, e -> content.setText("Не удалось загрузить свободные окна"));
+        }).addOnFailureListener(this, e -> content.setText(getString(R.string.ui_f2a3feb263)));
     }
 }

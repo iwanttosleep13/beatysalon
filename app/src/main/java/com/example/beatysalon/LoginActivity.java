@@ -49,17 +49,17 @@ public class LoginActivity extends AppCompatActivity {
             String password = editPassword.getText().toString();
 
             if (password.isEmpty()) {
-                editPassword.setError("Введите пароль");
+                editPassword.setError(getString(R.string.ui_f741291a0a));
                 editPassword.requestFocus();
                 return;
             }
 
             if (ADMIN_PASSWORD.isEmpty() || !password.equals(ADMIN_PASSWORD)) {
-                editPassword.setError("Неверный пароль");
+                editPassword.setError(getString(R.string.ui_2af151e0da));
                 editPassword.requestFocus();
                 Toast.makeText(
                         LoginActivity.this,
-                        "Неверный пароль",
+                        getString(R.string.ui_2af151e0da),
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -76,25 +76,25 @@ public class LoginActivity extends AppCompatActivity {
         String phone = editPhone.getText().toString().trim();
 
         if (name.isEmpty()) {
-            editName.setError("Введите имя");
+            editName.setError(getString(R.string.ui_4098056e62));
             editName.requestFocus();
             return false;
         }
 
         if (!model.validName(name)) {
-            editName.setError("Введите имя буквами");
+            editName.setError(getString(R.string.ui_40ad10f748));
             editName.requestFocus();
             return false;
         }
 
         if (phone.isEmpty()) {
-            editPhone.setError("Введите номер телефона");
+            editPhone.setError(getString(R.string.ui_f5c752d2cb));
             editPhone.requestFocus();
             return false;
         }
 
         if (!model.validPhone(phone)) {
-            editPhone.setError("Введите корректный номер телефона");
+            editPhone.setError(getString(R.string.ui_a2450bc830));
             editPhone.requestFocus();
             return false;
         }

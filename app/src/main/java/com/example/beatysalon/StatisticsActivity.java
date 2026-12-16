@@ -25,22 +25,22 @@ public class StatisticsActivity extends AppCompatActivity {
         load();
     }
     private void load(){
-        refresh.setEnabled(false);content.setText("Загрузка статистики...");
+        refresh.setEnabled(false);content.setText(getString(R.string.ui_6ee931f5bb));
         model.bookings().addOnSuccessListener(this,records->model.slots()
                 .addOnSuccessListener(this,slots->{show(records,slots);refresh.setEnabled(true);})
                 .addOnFailureListener(this,e->error()))
                 .addOnFailureListener(this,e->error());
     }
-    private void error(){content.setText("Не удалось загрузить статистику");refresh.setEnabled(true);}
+    private void error(){content.setText(getString(R.string.ui_5b6ddaa618));refresh.setEnabled(true);}
     private void show(List<BookingRecord> records,List<TimeSlot> slots){
         long booked=0;for(TimeSlot slot:slots)if(slot.booked)booked++;
         double occupancy=slots.isEmpty()?0:100.0*booked/slots.size();
-        StringBuilder s=new StringBuilder("Всего активных записей: ").append(records.size())
-                .append("\nВсего окон: ").append(slots.size()).append("\nСвободных: ").append(slots.size()-booked)
-                .append("\nЗанятых: ").append(booked).append("\nЗанятость: ")
-                .append(String.format(Locale.getDefault(),"%.1f%%",occupancy)).append("\n\nЗаписи по услугам:\n");
+        StringBuilder s=new StringBuilder(getString(R.string.ui_27c35b4e0b)).append(records.size())
+                .append(getString(R.string.ui_d83d6e4503)).append(slots.size()).append(getString(R.string.ui_73c8b053a4)).append(slots.size()-booked)
+                .append(getString(R.string.ui_b7a7e927bd)).append(booked).append(getString(R.string.ui_26e4776e74))
+                .append(String.format(Locale.getDefault(),"%.1f%%",occupancy)).append(getString(R.string.ui_54501f987e));
         Map<String,Integer> groups=model.byService(records);
-        if(groups.isEmpty())s.append("Записей пока нет");
+        if(groups.isEmpty())s.append(getString(R.string.ui_ef07a4f4c3));
         for(Map.Entry<String,Integer> item:groups.entrySet())s.append(item.getKey()).append(": ").append(item.getValue()).append("\n");
         content.setText(s.toString());
     }

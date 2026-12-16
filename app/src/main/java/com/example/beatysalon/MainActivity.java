@@ -28,7 +28,7 @@ public class MainActivity extends AppCompatActivity {
         model.load().addOnSuccessListener(this,value->render(value.isEmpty()?ServiceRepository.defaults():value))
                 .addOnFailureListener(this,e->{
                     services.removeAllViews();TextView text=new TextView(this);
-                    text.setText("Не удалось загрузить услуги. Проверьте подключение.");text.setTextColor(0xFFE3DBC6);
+                    text.setText(getString(R.string.ui_bfb52a7923));text.setTextColor(0xFFE3DBC6);
                     services.addView(text);
                 });
     }
@@ -46,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
             services.addView(button);
         }
         if(services.getChildCount()==0){
-            TextView empty=new TextView(this);empty.setText("Пока нет доступных услуг");empty.setTextColor(0xFFE3DBC6);services.addView(empty);
+            TextView empty=new TextView(this);empty.setText(getString(R.string.ui_2b56b80c58));empty.setTextColor(0xFFE3DBC6);services.addView(empty);
         }
     }
     private void open(Class<?> screen){startActivity(new Intent(this,screen));}

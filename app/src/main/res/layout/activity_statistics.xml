@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="24dp" android:background="#E3DBC6">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Статистика записей" android:textColor="#30382B" android:textStyle="bold"
+        android:text="@string/ui_86771bd054" android:textColor="#30382B" android:textStyle="bold"
         android:textSize="26sp" android:gravity="center" />
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <TextView android:id="@+id/statisticsContent" android:layout_width="match_parent"
@@ -11,9 +11,9 @@
             android:textSize="18sp" android:paddingTop="24dp" android:lineSpacingExtra="8dp" />
     </ScrollView>
     <Button android:id="@+id/refreshStatistics" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:text="Обновить" android:backgroundTint="#85865B"
+        android:layout_height="wrap_content" android:text="@string/ui_603e460bf5" android:backgroundTint="#85865B"
         android:textColor="#FFFFFF" />
     <Button android:id="@+id/buttonBack" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:text="Назад" android:backgroundTint="#596044"
+        android:layout_height="wrap_content" android:text="@string/ui_1a9fb1f3cf" android:backgroundTint="#596044"
         android:textColor="#FFFFFF" />
 </LinearLayout>
