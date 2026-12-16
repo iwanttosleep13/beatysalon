@@ -1,265 +1,119 @@
 package com.example.beatysalon;
+
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.Toast;
-
+import android.view.View;
+import android.widget.*;
 import androidx.appcompat.app.AppCompatActivity;
-
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-
+import androidx.lifecycle.ViewModelProvider;
+import com.example.beatysalon.data.*;
+import com.example.beatysalon.ui.BookingViewModel;
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+
+/** Client booking form: selection is preserved on configuration changes. */
 public class BookingActivity extends AppCompatActivity {
-    EditText editName;
-    Spinner spinnerDate;
-    Spinner spinnerTime;
-    Button buttonBooking;
-    Button buttonBack;
-    FirebaseFirestore db;
-    List<Slot> allSlots = new ArrayList<>();
-    List<Slot> selectedDateSlots = new ArrayList<>();
-    List<String> dates = new ArrayList<>();
-    boolean slotsLoaded = false;
-    static class Slot {
-        String id;
-        String date;
-        String time;
+    private EditText name;
+    private Spinner dates, times;
+    private Button submit;
+    private BookingViewModel model;
+    private SalonService service;
+    private List<TimeSlot> slots = new ArrayList<>(), selected = new ArrayList<>();
+    private List<String> dateValues = new ArrayList<>();
+    private String restoreDate = "", restoreTime = "";
+    private boolean submitting;
 
-        Slot(String id, String date, String time) {
-            this.id = id;
-            this.date = date;
-            this.time = time;
-        }
-    }
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_booking);
-
-        editName = findViewById(R.id.editName);
-        spinnerDate = findViewById(R.id.spinnerDate);
-        spinnerTime = findViewById(R.id.spinnerTime);
-        buttonBooking = findViewById(R.id.buttonBooking);
-        buttonBack = findViewById(R.id.buttonBack);
-        db = FirebaseFirestore.getInstance();
-        String service = getIntent().getStringExtra("service");
-        if (service == null) {
-            service = "";
+        name = findViewById(R.id.editName);
+        dates = findViewById(R.id.spinnerDate);
+        times = findViewById(R.id.spinnerTime);
+        submit = findViewById(R.id.buttonBooking);
+        model = new ViewModelProvider(this).get(BookingViewModel.class);
+        String title = getIntent().getStringExtra("service");
+        String id = getIntent().getStringExtra("serviceId");
+        service = new SalonService(id == null ? ServiceRepository.defaultId(title) : id,
+                title == null ? "" : title, true);
+        if (state != null) {
+            restoreDate = state.getString("dateSelection", "");
+            restoreTime = state.getString("timeSelection", "");
         }
-
-        final String serviceName = service;
-
-        buttonBooking.setEnabled(false);
-
-        loadAvailableSlots();
-
-        spinnerDate.setOnItemSelectedListener(
-                new android.widget.AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(
-                            android.widget.AdapterView<?> parent,
-                            android.view.View view,
-                            int position,
-                            long id) {
-
-                        if (position > 0) {
-                            showTimes(dates.get(position - 1));
-                        } else {
-                            selectedDateSlots.clear();
-                            updateTimeSpinner();
-                        }
-                    }
-
-                    @Override
-                    public void onNothingSelected(
-                            android.widget.AdapterView<?> parent) {
-                    }
-                });
-
-        buttonBooking.setOnClickListener(v -> {
-
-            String name = editName.getText().toString().trim();
-
-            if (name.isEmpty()) {
-                Toast.makeText(this,
-                        "Введите имя",
-                        Toast.LENGTH_SHORT).show();
-                return;
+        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
+        dates.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View v, int pos, long item) {
+                showTimes(pos > 0 && pos <= dateValues.size() ? dateValues.get(pos-1) : "");
             }
-            if (!slotsLoaded || spinnerDate.getSelectedItemPosition() == 0
-                    || spinnerTime.getSelectedItemPosition() == 0) {
-                Toast.makeText(this,
-                        "Выберите дату и время",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-            int timePosition = spinnerTime.getSelectedItemPosition() - 1;
-
-            if (timePosition < 0 || timePosition >= selectedDateSlots.size()) {
-                Toast.makeText(this,
-                        "Выберите свободное время",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-            Slot selectedSlot = selectedDateSlots.get(timePosition);
-
-            buttonBooking.setEnabled(false);
-
-            DocumentReference slotRef =
-                    db.collection("available_slots").document(selectedSlot.id);
-
-            DocumentReference bookingRef =
-                    db.collection("bookings").document();
-
-            Map<String, Object> bookingData = new HashMap<>();
-            bookingData.put("service", serviceName);
-            bookingData.put("name", name);
-            bookingData.put("date", selectedSlot.date);
-            bookingData.put("time", selectedSlot.time);
-            bookingData.put("slotId", selectedSlot.id);
-
-            db.runTransaction(transaction -> {
-
-                DocumentSnapshot slotDocument = transaction.get(slotRef);
-
-                if (!slotDocument.exists()
-                        || !Boolean.FALSE.equals(slotDocument.getBoolean("isBooked"))) {
-
-                    throw new FirebaseFirestoreException(
-                            "Это время уже занято. Выберите другое.",
-                            FirebaseFirestoreException.Code.ABORTED);
-                }
-
-                transaction.update(slotRef, "isBooked", true);
-                transaction.set(bookingRef, bookingData);
-
-                return null;
-
-            }).addOnSuccessListener(result -> {
-
-                SharedPreferences preferences =
-                        getSharedPreferences("booking", MODE_PRIVATE);
-                preferences.edit()
-                        .putString("id", bookingRef.getId())
-                        .putString("service", serviceName)
-                        .putString("name", name)
-                        .putString("date", selectedSlot.date)
-                        .putString("time", selectedSlot.time)
-                        .apply();
-
-                Toast.makeText(this,
-                        "Вы успешно записались!",
-                        Toast.LENGTH_SHORT).show();
-                finish();
-
-            }).addOnFailureListener(e -> {
-
-                buttonBooking.setEnabled(true);
-
-                Toast.makeText(this,
-                        "Не удалось записаться: " + e.getMessage(),
-                        Toast.LENGTH_LONG).show();
-                loadAvailableSlots();
-            });
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
-
-        buttonBack.setOnClickListener(v -> finish());
+        submit.setOnClickListener(v -> book());
+        load();
     }
-    private void loadAvailableSlots() {
 
-        slotsLoaded = false;
-        buttonBooking.setEnabled(false);
-        db.collection("available_slots")
-                .whereEqualTo("isBooked", false)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    allSlots.clear();
-                    dates.clear();
-                    Set<String> uniqueDates = new HashSet<>();
-                    for (DocumentSnapshot document : querySnapshot) {
-                        String date = document.getString("date");
-                        String time = document.getString("time");
-                        if (date != null && time != null) {
-                            Slot slot = new Slot(
-                                    document.getId(),
-                                    date,
-                                    time
-                            );
-                            allSlots.add(slot);
-                            uniqueDates.add(date);
-                        }
-                    }
-                    dates.addAll(uniqueDates);
-                    java.util.Collections.sort(dates);
-                    List<String> dateItems = new ArrayList<>();
-                    dateItems.add("Выберите дату");
-                    dateItems.addAll(dates);
-                    ArrayAdapter<String> dateAdapter =
-                            new ArrayAdapter<>(
-                                    this,
-                                    android.R.layout.simple_spinner_item,
-                                    dateItems
-                            );
-                    dateAdapter.setDropDownViewResource(
-                            android.R.layout.simple_spinner_dropdown_item);
-                    spinnerDate.setAdapter(dateAdapter);
-                    selectedDateSlots.clear();
-                    updateTimeSpinner();
-                    slotsLoaded = true;
-                    if (allSlots.isEmpty()) {
-                        Toast.makeText(this,
-                                "Пока нет свободных окон",
-                                Toast.LENGTH_SHORT).show();
-                    } else {
-                        buttonBooking.setEnabled(true);
-                    }
-                })
-                .addOnFailureListener(e -> {
-
-                    Toast.makeText(this,
-                            "Ошибка загрузки дат: " + e.getMessage(),
-                            Toast.LENGTH_LONG).show();
-                });
+    private void load() {
+        submit.setEnabled(false);
+        model.freeSlots().addOnSuccessListener(this, value -> {
+            slots = value;
+            dateValues.clear();
+            for (TimeSlot slot : slots) if (!dateValues.contains(slot.date)) dateValues.add(slot.date);
+            List<String> labels = new ArrayList<>(); labels.add("Выберите дату"); labels.addAll(dateValues);
+            dates.setAdapter(adapter(labels));
+            int index = dateValues.indexOf(restoreDate);
+            dates.setSelection(index < 0 ? 0 : index + 1);
+            showTimes(index < 0 ? "" : restoreDate);
+            if (slots.isEmpty()) toast("Пока нет свободных окон");
+            submit.setEnabled(!slots.isEmpty() && !submitting);
+        }).addOnFailureListener(this, e -> toast("Не удалось загрузить свободные окна"));
     }
+
     private void showTimes(String date) {
-        selectedDateSlots.clear();
-        for (Slot slot : allSlots) {
-            if (slot.date.equals(date)) {
-                selectedDateSlots.add(slot);
-            }
+        selected = new ArrayList<>();
+        List<String> labels = new ArrayList<>(); labels.add("Выберите время");
+        int restore = 0;
+        for (TimeSlot slot : slots) if (slot.date.equals(date)) {
+            selected.add(slot); labels.add(slot.time);
+            if (slot.time.equals(restoreTime) && slot.date.equals(restoreDate)) restore = selected.size();
         }
-        java.util.Collections.sort(
-                selectedDateSlots,
-                (a, b) -> a.time.compareTo(b.time)
-        );
+        times.setAdapter(adapter(labels)); times.setSelection(restore);
+    }
 
-        updateTimeSpinner();
+    private ArrayAdapter<String> adapter(List<String> labels) {
+        ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
+        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        return a;
     }
-    private void updateTimeSpinner() {
-        List<String> timeItems = new ArrayList<>();
-        timeItems.add("Выберите время");
-        for (Slot slot : selectedDateSlots) {
-            timeItems.add(slot.time);
+
+    private void book() {
+        String client = name.getText().toString().trim();
+        int index = times.getSelectedItemPosition()-1;
+        if (!model.validName(client)) { name.setError("Введите имя буквами"); return; }
+        if (service.id.isEmpty() || service.name.isEmpty()) { toast("Выберите услугу"); return; }
+        if (submitting || index < 0 || index >= selected.size()) { toast("Выберите дату и время"); return; }
+        // There is one local booking ID; prevent accidentally losing a previous booking.
+        if (!getSharedPreferences("booking", MODE_PRIVATE).getString("id","").isEmpty()) {
+            toast("Сначала отмените предыдущую запись в разделе «Мои записи»"); return;
         }
-        ArrayAdapter<String> timeAdapter =
-                new ArrayAdapter<>(
-                        this,
-                        android.R.layout.simple_spinner_item,
-                        timeItems
-                );
-        timeAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        spinnerTime.setAdapter(timeAdapter);
+        submitting = true; submit.setEnabled(false);
+        model.book(client, service, selected.get(index)).addOnSuccessListener(record -> {
+            persist(record);
+            if (!isFinishing() && !isDestroyed()) { toast("Вы успешно записались!"); finish(); }
+        }).addOnFailureListener(this, e -> {
+            submitting = false; toast("Не удалось записаться: " + e.getLocalizedMessage()); load();
+        });
     }
+
+    private void persist(BookingRecord b) {
+        SharedPreferences preferences = getSharedPreferences("booking", MODE_PRIVATE);
+        preferences.edit().putString("id", b.id).putString("name",b.name)
+                .putString("service",b.service).putString("date",b.date).putString("time",b.time).apply();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        if (dates.getSelectedItemPosition() > 0 && dates.getSelectedItemPosition() <= dateValues.size())
+            out.putString("dateSelection",dateValues.get(dates.getSelectedItemPosition()-1));
+        int i = times.getSelectedItemPosition()-1;
+        if (i >= 0 && i < selected.size()) out.putString("timeSelection",selected.get(i).time);
+        super.onSaveInstanceState(out);
+    }
+    private void toast(String text) { Toast.makeText(this,text,Toast.LENGTH_LONG).show(); }
 }
