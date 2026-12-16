@@ -67,6 +67,7 @@ jobs:
           fi
           ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease assembleDebug assembleDebugAndroidTest
       - name: Sign APK with owner's release key
+        id: sign_apk
         if: env.CI_RELEASE == 'true'
         shell: bash
         run: |
@@ -88,9 +89,16 @@ jobs:
           sudo usermod -aG kvm "$USER"
           sudo chmod 666 /dev/kvm
           echo no | avdmanager create avd --force -n beatysalon-ci -k "system-images;android-35;google_apis;x86_64"
-          emulator -avd beatysalon-ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 300 adb wait-for-device
+          "$ANDROID_HOME/emulator/emulator" -avd beatysalon-ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          EMU_PID=$!
+          trap 'adb emu kill || true; kill "$EMU_PID" 2>/dev/null || true; tail -70 "$RUNNER_TEMP/emulator.log" || true' EXIT
+          for i in $(seq 1 90); do
+            if adb devices | grep -qE 'emulator-[0-9]+[[:space:]]+(device|offline)'; then break; fi
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then echo 'Emulator process exited during startup'; exit 1; fi
+            if [[ "$i" == 90 ]]; then echo 'Emulator did not connect to adb'; exit 1; fi
+            sleep 2
+          done
+          timeout 120 adb wait-for-device
           for i in $(seq 1 120); do
             if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
             if [[ "$i" == 120 ]]; then echo 'Emulator boot timed out'; exit 1; fi
@@ -128,7 +136,7 @@ jobs:
             ${{ runner.temp }}/launch.png
           if-no-files-found: warn
       - name: Signed release candidate
-        if: success() && env.CI_RELEASE == 'true'
+        if: always() && env.CI_RELEASE == 'true' && steps.sign_apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: Beatysalon-signed-release-candidate
