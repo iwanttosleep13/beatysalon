@@ -1,92 +1,31 @@
 package com.example.beatysalon;
 
 import android.os.Bundle;
-import android.widget.Button;
 import android.widget.TextView;
-
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import com.example.beatysalon.data.TimeSlot;
+import com.example.beatysalon.ui.AvailabilityViewModel;
 
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.DocumentSnapshot;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
+/** Chronological view of free appointments. */
 public class AvailableDatesActivity extends AppCompatActivity {
-
-    private TextView textAvailableDates;
-    private Button buttonBack;
-
-    private FirebaseFirestore db;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    private TextView content;
+    private AvailabilityViewModel model;
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_available_dates);
-
-        textAvailableDates = findViewById(R.id.textAvailableDates);
-        buttonBack = findViewById(R.id.buttonBack);
-
-        db = FirebaseFirestore.getInstance();
-
-        buttonBack.setOnClickListener(v -> finish());
+        content = findViewById(R.id.textAvailableDates);
+        model = new ViewModelProvider(this).get(AvailabilityViewModel.class);
+        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
     }
-
-    @Override
-    protected void onResume() {
+    @Override protected void onResume() {
         super.onResume();
-        loadAvailableDates();
-    }
-
-    private void loadAvailableDates() {
-
-        textAvailableDates.setText("Загрузка свободных окон...");
-
-        db.collection("available_slots")
-                .whereEqualTo("isBooked", false)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-
-                    List<String> slots = new ArrayList<>();
-
-                    for (DocumentSnapshot document : querySnapshot) {
-
-                        String date = document.getString("date");
-                        String time = document.getString("time");
-
-                        if (date != null && time != null) {
-                            slots.add(date + " — " + time);
-                        }
-                    }
-
-                    Collections.sort(slots);
-
-                    if (slots.isEmpty()) {
-                        textAvailableDates.setText(
-                                "Пока нет свободных окон.\nМастер ещё не добавил даты."
-                        );
-                    } else {
-
-                        StringBuilder result = new StringBuilder();
-
-                        result.append("Свободные даты и время:\n\n");
-
-                        for (String slot : slots) {
-                            result.append("• ")
-                                    .append(slot)
-                                    .append("\n");
-                        }
-
-                        textAvailableDates.setText(result.toString());
-                    }
-                })
-                .addOnFailureListener(e -> {
-
-                    textAvailableDates.setText(
-                            "Не удалось загрузить свободные окна.\n"
-                                    + e.getMessage()
-                    );
-                });
+        content.setText(getString(R.string.ui_dcd46bd7f3));
+        model.load().addOnSuccessListener(this, slots -> {
+            if (slots.isEmpty()) { content.setText(getString(R.string.ui_5c1f7f9d4d)); return; }
+            StringBuilder text = new StringBuilder(getString(R.string.ui_4d2ccaa325));
+            for (TimeSlot slot : slots) text.append("• ").append(slot).append("\n");
+            content.setText(text.toString());
+        }).addOnFailureListener(this, e -> content.setText(getString(R.string.ui_f2a3feb263)));
     }
 }

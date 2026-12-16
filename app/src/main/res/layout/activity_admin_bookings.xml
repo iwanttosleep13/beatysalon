@@ -11,10 +11,28 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginBottom="20dp"
-        android:text="Записи клиентов"
+        android:text="@string/ui_becc363c12"
         android:textColor="#596044"
         android:textSize="28sp"
         android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/searchBookings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/ui_4d9ce66d88"
+        android:inputType="text"
+        android:backgroundTint="#85865B"
+        android:textColor="#30382B"
+        android:textColorHint="#596044" />
+
+    <Spinner android:id="@+id/filterService"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:background="#E3DBC6" />
+
+    <CheckBox android:id="@+id/newestFirst"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/ui_def00b41a1" android:textColor="#30382B" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -34,7 +52,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="15dp"
         android:backgroundTint="#596044"
-        android:text="Назад"
+        android:text="@string/ui_1a9fb1f3cf"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
 
