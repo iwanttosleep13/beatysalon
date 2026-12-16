@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="24dp"
+    android:paddingTop="75dp"
+    android:background="@drawable/fon">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Салон красоты"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:textColor="#596044"
+        android:layout_marginBottom="14dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Добро пожаловать!"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#30382B"
+        android:layout_marginBottom="40dp" />
+
+    <EditText
+        android:id="@+id/editName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Введите имя"
+        android:inputType="textPersonName"
+        android:singleLine="true"
+        android:padding="14dp"
+        android:textSize="18sp"
+        android:textColor="#30382B"
+        android:textColorHint="#85865B"
+        android:layout_marginBottom="12dp"
+        android:backgroundTint="#B5B18A" />
+
+    <EditText
+        android:id="@+id/editPhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Введите номер телефона"
+        android:inputType="phone"
+        android:singleLine="true"
+        android:padding="14dp"
+        android:textSize="18sp"
+        android:textColor="#30382B"
+        android:textColorHint="#85865B"
+        android:layout_marginBottom="16dp"
+        android:backgroundTint="#B5B18A" />
+
+    <Button
+        android:id="@+id/buttonClient"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="38dp"
+        android:backgroundTint="#85865B"
+        android:text="Войти как клиент"
+        android:textSize="19sp"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textAllCaps="false" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <EditText
+        android:id="@+id/editPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:hint="Пароль мастера"
+        android:inputType="textPassword"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:clickable="true"
+        android:enabled="true"
+        android:padding="16dp"
+        android:singleLine="true"
+        android:textColor="#30382B"
+        android:textColorHint="#85865B"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:backgroundTint="#596044" />
+
+    <Button
+        android:id="@+id/buttonAdmin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#596044"
+        android:text="Войти как мастер"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+
+</LinearLayout>
