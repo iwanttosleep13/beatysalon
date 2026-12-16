@@ -34,16 +34,23 @@ jobs:
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
       - name: Prepare Firebase configuration
         env:
-          FIREBASE_CONFIG_B64: ${{ secrets.FIREBASE_CONFIG_B64 }}
-          MASTER_PASSWORD: ${{ secrets.SALON_ADMIN_PASSWORD }}
+          RELEASE_BUNDLE: ${{ secrets.BEATYSALON_RELEASE_BUNDLE }}
         shell: bash
         run: |
           if [[ "$CI_RELEASE" == 'true' ]]; then
-            if [[ -z "$FIREBASE_CONFIG_B64" || -z "$MASTER_PASSWORD" ]]; then
-              echo "Release candidate requires Firebase configuration and master password secrets."
+            if [[ -z "$RELEASE_BUNDLE" ]]; then
+              echo "Release candidate requires the BEATYSALON_RELEASE_BUNDLE repository secret."
               exit 1
             fi
-            printf '%s' "$FIREBASE_CONFIG_B64" | base64 --decode > app/google-services.json
+            umask 077
+            python3 - <<'PY'
+          import base64, json, os, pathlib
+          bundle = json.loads(base64.b64decode(os.environ["RELEASE_BUNDLE"]))
+          folder = pathlib.Path(os.environ["RUNNER_TEMP"])
+          (folder / "private-release.json").write_text(json.dumps(bundle))
+          (folder / "release.jks").write_bytes(base64.b64decode(bundle["keystore_b64"]))
+          pathlib.Path("app/google-services.json").write_bytes(base64.b64decode(bundle["firebase_config_b64"]))
+          PY
           else
             # Non-functional configuration for lint, compilation and offline launch only.
             cat > app/google-services.json <<'JSON'
@@ -51,29 +58,29 @@ jobs:
           JSON
           fi
       - name: Unit tests, Android Lint and APK build
-        env:
-          SALON_ADMIN_PASSWORD: ${{ inputs.release_candidate && secrets.SALON_ADMIN_PASSWORD || '' }}
+        shell: bash
         run: |
           chmod +x gradlew
+          if [[ "$CI_RELEASE" == 'true' ]]; then
+            export SALON_ADMIN_PASSWORD="$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/private-release.json"))["salon_admin_password"])')"
+            echo "::add-mask::$SALON_ADMIN_PASSWORD"
+          fi
           ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease assembleDebug assembleDebugAndroidTest
       - name: Sign APK with owner's release key
         if: env.CI_RELEASE == 'true'
-        env:
-          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
-          KS_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         shell: bash
         run: |
-          for n in RELEASE_KEYSTORE_B64 KS_PASSWORD KEY_PASSWORD KEY_ALIAS; do
-            if [[ -z "${!n}" ]]; then echo "Missing required secret $n"; exit 1; fi
-          done
           umask 077
-          printf '%s' "$RELEASE_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-          trap 'rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/aligned.apk"' EXIT
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASSWORD --key-pass env:KEY_PASSWORD --out "$RUNNER_TEMP/Beatysalon-release.apk" "$RUNNER_TEMP/aligned.apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/Beatysalon-release.apk"
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          folder = pathlib.Path(os.environ["RUNNER_TEMP"])
+          bundle = json.loads((folder / "private-release.json").read_text())
+          env = dict(os.environ, KS_PASSWORD=bundle["store_password"], KEY_PASSWORD=bundle["key_password"])
+          signer = str(pathlib.Path(os.environ["ANDROID_HOME"]) / "build-tools/36.0.0/apksigner")
+          subprocess.run([signer,"sign","--ks",str(folder/"release.jks"),"--ks-key-alias",bundle["key_alias"],"--ks-pass","env:KS_PASSWORD","--key-pass","env:KEY_PASSWORD","--out",str(folder/"Beatysalon-release.apk"),str(folder/"aligned.apk")],env=env,check=True)
+          subprocess.run([signer,"verify","--verbose","--print-certs",str(folder/"Beatysalon-release.apk")],check=True)
+          PY
       - name: Clean emulator smoke test
         shell: bash
         run: |
@@ -127,3 +134,6 @@ jobs:
           name: Beatysalon-signed-release-candidate
           path: ${{ runner.temp }}/Beatysalon-release.apk
           retention-days: 7
+      - name: Remove temporary release material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/private-release.json" "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/aligned.apk" app/google-services.json
