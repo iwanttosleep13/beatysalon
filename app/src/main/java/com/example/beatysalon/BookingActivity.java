@@ -48,6 +48,7 @@ public class BookingActivity extends AppCompatActivity {
         });
         submit.setOnClickListener(v -> book());
         load();
+        if (model.pending() != null) attach(model.pending());
     }
 
     private void load() {
@@ -93,17 +94,22 @@ public class BookingActivity extends AppCompatActivity {
         if (!getSharedPreferences("booking", MODE_PRIVATE).getString("id","").isEmpty()) {
             toast("Сначала отмените предыдущую запись в разделе «Мои записи»"); return;
         }
-        submitting = true; submit.setEnabled(false);
-        model.book(client, service, selected.get(index)).addOnSuccessListener(record -> {
-            persist(record);
-            if (!isFinishing() && !isDestroyed()) { toast("Вы успешно записались!"); finish(); }
-        }).addOnFailureListener(this, e -> {
-            submitting = false; toast("Не удалось записаться: " + e.getLocalizedMessage()); load();
-        });
+        attach(model.book(client,service,selected.get(index)));
     }
 
-    private void persist(BookingRecord b) {
-        SharedPreferences preferences = getSharedPreferences("booking", MODE_PRIVATE);
+    private void attach(com.google.android.gms.tasks.Task<BookingRecord> pending) {
+        submitting=true;submit.setEnabled(false);
+        // Unscoped persist prevents loss if the screen rotates during the transaction.
+        android.content.Context application=getApplicationContext();
+        pending.addOnSuccessListener(record -> persist(application,record));
+        pending.addOnSuccessListener(this,record -> {model.clearPending();toast("Вы успешно записались!");finish();})
+                .addOnFailureListener(this,e -> {
+                    model.clearPending();submitting=false;toast("Не удалось записаться: "+e.getLocalizedMessage());load();
+                });
+    }
+
+    private static void persist(android.content.Context application, BookingRecord b) {
+        SharedPreferences preferences = application.getSharedPreferences("booking", MODE_PRIVATE);
         preferences.edit().putString("id", b.id).putString("name",b.name)
                 .putString("service",b.service).putString("date",b.date).putString("time",b.time).apply();
     }

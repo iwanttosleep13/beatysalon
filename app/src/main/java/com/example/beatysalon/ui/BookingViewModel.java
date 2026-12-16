@@ -10,9 +10,13 @@ import java.util.List;
 public final class BookingViewModel extends ViewModel {
     private final BookingRepository bookings = new BookingRepository();
     private final SlotRepository slots = new SlotRepository();
+    private Task<BookingRecord> pending;
     public Task<List<TimeSlot>> freeSlots() { return slots.list(true); }
     public Task<BookingRecord> book(String name, SalonService service, TimeSlot slot) {
-        return bookings.create(name, service, slot);
+        if (pending == null) pending = bookings.create(name, service, slot);
+        return pending;
     }
+    public Task<BookingRecord> pending() { return pending; }
+    public void clearPending() { pending = null; }
     public boolean validName(String name) { return BookingsUtils.isNameValid(name); }
 }
