@@ -7,12 +7,15 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import com.example.beatysalon.ui.LoginViewModel;
 
 public class LoginActivity extends AppCompatActivity {
 
     // Пароль мастера. Поменяйте на свой
     private static final String ADMIN_PASSWORD = BuildConfig.ADMIN_PASSWORD;
 
+    private LoginViewModel model;
     private EditText editName;
     private EditText editPhone;
     private EditText editPassword;
@@ -24,9 +27,11 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        model = new ViewModelProvider(this).get(LoginViewModel.class);
         editName = findViewById(R.id.editName);
         editPhone = findViewById(R.id.editPhone);
         editPassword = findViewById(R.id.editPassword);
+        editPassword.setSaveEnabled(false);
         buttonClient = findViewById(R.id.buttonClient);
         buttonAdmin = findViewById(R.id.buttonAdmin);
 
@@ -76,7 +81,7 @@ public class LoginActivity extends AppCompatActivity {
             return false;
         }
 
-        if (!name.matches("[А-Яа-яЁёA-Za-z -]+")) {
+        if (!model.validName(name)) {
             editName.setError("Введите имя буквами");
             editName.requestFocus();
             return false;
@@ -88,7 +93,7 @@ public class LoginActivity extends AppCompatActivity {
             return false;
         }
 
-        if (!phone.matches("\\+?[0-9]{7,15}")) {
+        if (!model.validPhone(phone)) {
             editPhone.setError("Введите корректный номер телефона");
             editPhone.requestFocus();
             return false;
