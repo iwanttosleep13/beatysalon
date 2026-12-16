@@ -32,24 +32,11 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/buttonManicure"
+        <LinearLayout
+            android:id="@+id/serviceContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="#85865B"
-            android:text="Маникюр"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp" />
-
-        <Button
-            android:id="@+id/buttonPedicure"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#85865B"
-            android:text="Педикюр"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp" />
+            android:orientation="vertical" />
 
         <Button
             android:id="@+id/buttonAvailableDates"

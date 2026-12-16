@@ -35,9 +35,13 @@ public final class BookingRepository {
         return db.runTransaction(tx -> {
             DocumentSnapshot slot = tx.get(slotRef);
             TimeSlot actual = requireFree(slot);
+            DocumentSnapshot serviceDoc = tx.get(db.collection(ServiceRepository.COLLECTION).document(service.id));
+            SalonService current = serviceDoc.exists() ? FirestoreMapper.service(serviceDoc) : service;
+            if (!current.active || (!serviceDoc.exists() && !service.id.equals(ServiceRepository.defaultId(service.name))))
+                throw conflict("Услуга больше недоступна");
             tx.update(slotRef, "isBooked", true);
-            tx.set(bookingRef, data(name, service, actual));
-            return new BookingRecord(bookingRef.getId(), name, service.id, service.name,
+            tx.set(bookingRef, data(name, current, actual));
+            return new BookingRecord(bookingRef.getId(), name, current.id, current.name,
                     actual.date, actual.time, actual.id);
         });
     }
