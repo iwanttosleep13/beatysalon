@@ -53,8 +53,28 @@ public class AdminActivity extends AppCompatActivity {
             if(slots.isEmpty()){toast("Свободных окон нет");return;}
             String[] names=new String[slots.size()];for(int i=0;i<names.length;i++)names[i]=slots.get(i).toString();
             new AlertDialog.Builder(this).setTitle("Свободное время").setItems(names,(d,i)->slotCard(slots.get(i)))
+                    .setNeutralButton("Удалить все",(d,w)->confirmBulk(slots))
                     .setNegativeButton("Закрыть",null).show();
         }).addOnFailureListener(this,e->toast("Ошибка загрузки расписания"));
+    }
+
+    private void confirmBulk(List<TimeSlot> slots) {
+        new AlertDialog.Builder(this).setTitle("Удалить все свободные окна?")
+                .setMessage("Занятые окна останутся в расписании")
+                .setPositiveButton("Удалить",(d,w)->removeFreeSlots(slots)).setNegativeButton("Отмена",null).show();
+    }
+
+    private void removeFreeSlots(List<TimeSlot> slots) {
+        java.util.List<Task<Boolean>> operations=new java.util.ArrayList<>();
+        for(TimeSlot slot:slots)operations.add(model.deleteSlot(slot.id));
+        com.google.android.gms.tasks.Tasks.whenAllComplete(operations).addOnSuccessListener(this,results->{
+            int deleted=0, failed=0;
+            for(Task<Boolean> item:operations) {
+                if(!item.isSuccessful())failed++;
+                else if(Boolean.TRUE.equals(item.getResult()))deleted++;
+            }
+            toast("Удалено окон: "+deleted+". Ошибок: "+failed);
+        });
     }
 
     private void slotCard(TimeSlot slot){
