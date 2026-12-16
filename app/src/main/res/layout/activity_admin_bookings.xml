@@ -16,6 +16,24 @@
         android:textSize="28sp"
         android:textStyle="bold" />
 
+    <EditText
+        android:id="@+id/searchBookings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Поиск по имени, услуге или дате"
+        android:inputType="text"
+        android:backgroundTint="#85865B"
+        android:textColor="#30382B"
+        android:textColorHint="#596044" />
+
+    <Spinner android:id="@+id/filterService"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:background="#E3DBC6" />
+
+    <CheckBox android:id="@+id/newestFirst"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Сначала поздние даты" android:textColor="#30382B" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
