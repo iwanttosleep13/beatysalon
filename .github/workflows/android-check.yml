@@ -21,11 +21,13 @@ jobs:
     env:
       CI_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.release_candidate }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v3
       - name: Install Android SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
       - name: Prepare Firebase configuration
@@ -40,7 +42,6 @@ jobs:
               exit 1
             fi
             printf '%s' "$FIREBASE_CONFIG_B64" | base64 --decode > app/google-services.json
-            printf 'SALON_ADMIN_PASSWORD=%s\n' "$MASTER_PASSWORD" >> "$GITHUB_ENV"
           else
             # Non-functional configuration for lint, compilation and offline launch only.
             cat > app/google-services.json <<'JSON'
@@ -48,6 +49,8 @@ jobs:
           JSON
           fi
       - name: Unit tests, Android Lint and APK build
+        env:
+          SALON_ADMIN_PASSWORD: ${{ inputs.release_candidate && secrets.SALON_ADMIN_PASSWORD || '' }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease assembleDebug assembleDebugAndroidTest
