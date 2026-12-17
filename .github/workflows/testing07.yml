@@ -62,7 +62,7 @@ jobs:
           ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
           ./gradlew --no-daemon testDebugUnitTest || echo "See actual JUnit failures in reports"
       - name: Install Firebase Emulator Suite
-        run: npm install -g firebase-tools
+        run: npm install -g firebase-tools@13
       - name: Run instrumented data and UI tests on clean emulator
         shell: bash
         run: |
