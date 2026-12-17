@@ -54,8 +54,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
-    implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-livedata:2.8.7")
 
     // Firebase Firestore
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))

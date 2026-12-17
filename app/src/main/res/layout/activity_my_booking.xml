@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginBottom="30dp"
-        android:text="@string/ui_9874f553b4"
+        android:text="Мои записи"
         android:textColor="#596044"
         android:textSize="28sp"
         android:textStyle="bold" />
@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="20dp"
         android:gravity="center"
-        android:text="@string/ui_e9de2c0e67"
+        android:text="У вас пока нет записей"
         android:textColor="#E3DBC6"
         android:textSize="18sp" />
 
@@ -32,7 +32,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="15dp"
         android:backgroundTint="#85865B"
-        android:text="@string/ui_d5e3f6c438"
+        android:text="Отменить запись"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
 
@@ -41,7 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:backgroundTint="#596044"
-        android:text="@string/ui_1a9fb1f3cf"
+        android:text="Назад"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
 

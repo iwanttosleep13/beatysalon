@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fillViewport="true" android:background="@drawable/fon3">
-<LinearLayout
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:padding="24dp">
+    android:padding="24dp"
+    android:background="@drawable/fon3">
 
     <TextView
         android:layout_width="250dp"
         android:layout_height="64dp"
         android:layout_marginTop="40dp"
         android:layout_marginBottom="16dp"
-        android:text="@string/ui_966e2ab1e7"
+        android:text="Кабинет мастера"
         android:textColor="#E3DBC6"
         android:textSize="28sp"
         android:textStyle="bold" />
@@ -24,7 +22,7 @@
         android:layout_height="66dp"
         android:layout_marginBottom="12dp"
         android:gravity="center"
-        android:text="@string/ui_389f991be4"
+        android:text="Добро пожаловать!"
         android:textColor="#E3DBC6"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -34,7 +32,7 @@
         android:layout_height="82dp"
         android:layout_marginBottom="32dp"
         android:gravity="center"
-        android:text="@string/ui_f2d72e516f"
+        android:text="Здесь вы сможете управлять записью клиентов и добавлять свободное время для записи."
         android:textColor="#30382B"
         android:textSize="16sp" />
 
@@ -49,7 +47,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:backgroundTint="#85865B"
-        android:text="@string/ui_becc363c12"
+        android:text="Записи клиентов"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
 
@@ -59,7 +57,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:backgroundTint="#85865B"
-        android:text="@string/ui_dbc7cc266b"
+        android:text="Добавить свободное время"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
 
@@ -69,26 +67,16 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:backgroundTint="#85865B"
-        android:text="@string/ui_3f1558d40f"
+        android:text="Удалить свободное время"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
-
-    <Button android:id="@+id/buttonServices"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp" android:backgroundTint="#85865B"
-        android:text="@string/ui_d6f31e4be0" android:textColor="#FFFFFF" android:textSize="17sp" />
-
-    <Button android:id="@+id/buttonStatistics"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp" android:backgroundTint="#85865B"
-        android:text="@string/ui_fe024288d9" android:textColor="#FFFFFF" android:textSize="17sp" />
 
     <Button
         android:id="@+id/buttonBack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:backgroundTint="#596044"
-        android:text="@string/ui_1a9fb1f3cf"
+        android:text="Назад"
         android:textColor="#FFFFFF"
         android:textSize="17sp" />
 
@@ -98,4 +86,3 @@
         android:layout_weight="1" />
 
 </LinearLayout>
-</ScrollView>

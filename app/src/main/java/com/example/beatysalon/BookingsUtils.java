@@ -1,64 +1,62 @@
 package com.example.beatysalon;
+public class BookingsUtils {
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.ResolverStyle;
-import java.util.Locale;
-
-/** Pure validation and chronological ordering for salon records. */
-public final class BookingsUtils {
-    private static final DateTimeFormatter DATE = new DateTimeFormatterBuilder()
-            .appendPattern("d.M.uuuu").toFormatter(Locale.ROOT)
-            .withResolverStyle(ResolverStyle.STRICT);
-    private static final DateTimeFormatter DATE_OUT = DateTimeFormatter.ofPattern("dd.MM.uuuu", Locale.ROOT);
-    private static final DateTimeFormatter TIME_OUT = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
-
-    private BookingsUtils() {}
-
+    // Имя клиента не должно быть null или состоять из пробелов
     public static boolean isNameValid(String name) {
-        return name != null && name.trim().matches("[\\p{L}][\\p{L} '\\-]{0,79}");
+        return name != null && !name.trim().isEmpty();
     }
 
+    // Телефон: после удаления всех не-цифр должно остаться 10 или 11 цифр
     public static boolean isPhoneValid(String phone) {
-        return phone != null && phone.trim().matches("\\+?[0-9]{7,15}");
+        if (phone == null) return false;
+        String digits = phone.replaceAll("\\D", "");
+        return digits.length() == 10 || digits.length() == 11;
     }
 
-    public static String normalizeDate(String value) {
-        if (value == null) return "";
-        try {
-            String date = value.trim();
-            if (date.matches("\\d{1,2}\\.\\d{1,2}\\.\\d{2}")) {
-                int i = date.lastIndexOf('.');
-                date = date.substring(0, i + 1) + "20" + date.substring(i + 1);
-            }
-            return LocalDate.parse(date, DATE).format(DATE_OUT);
-        } catch (RuntimeException invalid) { return ""; }
+    // Дата приводится к формату дд.ММ.гггг (например, 5.1.2026 -> 05.01.2026)
+    public static String normalizeDate(String date) {
+        if (date == null) return "";
+        String[] p = date.trim().split("\\.");
+        if (p.length != 3) return date.trim();
+        return pad(p[0]) + "." + pad(p[1]) + "." + p[2];
     }
 
-    public static String normalizeTime(String value) {
-        if (value == null || !value.trim().matches("\\d{1,2}:\\d{1,2}")) return "";
-        try {
-            String[] p = value.trim().split(":");
-            return LocalTime.of(Integer.parseInt(p[0]), Integer.parseInt(p[1])).format(TIME_OUT);
-        } catch (RuntimeException invalid) { return ""; }
+    // Время приводится к формату чч:мм (например, 9:5 -> 09:05)
+    public static String normalizeTime(String time) {
+        if (time == null) return "";
+        String[] p = time.trim().split(":");
+        if (p.length != 2) return time.trim();
+        return pad(p[0]) + ":" + pad(p[1]);
     }
 
-    public static boolean isDateValid(String date) { return !normalizeDate(date).isEmpty(); }
-    public static boolean isTimeValid(String time) { return !normalizeTime(time).isEmpty(); }
-
-    public static long chronologicalKey(String date, String time) {
-        try {
-            LocalDate d = LocalDate.parse(normalizeDate(date), DATE_OUT);
-            LocalTime t = LocalTime.parse(normalizeTime(time), TIME_OUT);
-            return d.toEpochDay() * 1440L + t.toSecondOfDay() / 60;
-        } catch (RuntimeException invalid) { return Long.MAX_VALUE; }
+    // Проверка корректности даты в формате дд.ММ.гггг
+    public static boolean isDateValid(String date) {
+        String d = normalizeDate(date);
+        if (!d.matches("\\d{2}\\.\\d{2}\\.\\d{4}")) return false;
+        int day = Integer.parseInt(d.substring(0, 2));
+        int month = Integer.parseInt(d.substring(3, 5));
+        return day >= 1 && day <= 31 && month >= 1 && month <= 12;
     }
 
+    // Проверка корректности времени в формате чч:мм
+    public static boolean isTimeValid(String time) {
+        String t = normalizeTime(time);
+        if (!t.matches("\\d{2}:\\d{2}")) return false;
+        int h = Integer.parseInt(t.substring(0, 2));
+        int m = Integer.parseInt(t.substring(3, 5));
+        return h >= 0 && h <= 23 && m >= 0 && m <= 59;
+    }
+
+    // Запись считается полной, если все данные заполнены и корректны
     public static boolean isBookingComplete(String name, String phone, String date,
                                             String time, String service) {
-        return isNameValid(name) && isPhoneValid(phone) && isDateValid(date)
-                && isTimeValid(time) && service != null && !service.trim().isEmpty();
+        return isNameValid(name) && isPhoneValid(phone)
+                && isDateValid(date) && isTimeValid(time)
+                && service != null && !service.trim().isEmpty();
+    }
+
+    private static String pad(String s) {
+        s = s.trim();
+        return s.length() == 1 ? "0" + s : s;
     }
 }

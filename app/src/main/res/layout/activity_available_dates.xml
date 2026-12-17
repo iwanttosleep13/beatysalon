@@ -9,7 +9,7 @@
         android:layout_height="match_parent"
         android:src="@drawable/fon2"
         android:scaleType="centerCrop"
-        android:contentDescription="@string/ui_4e532b3c24" />
+        android:contentDescription="Фон салона красоты" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="20dp"
             android:gravity="center"
-            android:text="@string/ui_5b04817367"
+            android:text="Свободные окна"
             android:textColor="#E3DBC6"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -38,7 +38,7 @@
                 android:id="@+id/textAvailableDates"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/ui_dcd46bd7f3"
+                android:text="Загрузка свободных окон..."
                 android:textColor="#596044"
                 android:textSize="20sp"
                 android:gravity="center"
@@ -51,7 +51,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/ui_1a9fb1f3cf"
+            android:text="Назад"
             android:textColor="#FFFFFF"
             android:textSize="17sp"
             android:backgroundTint="#596044" />

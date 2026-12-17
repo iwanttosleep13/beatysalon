@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="20dp"
-            android:text="@string/ui_101859363b"
+            android:text="Салон красоты"
             android:textColor="#E3DBC6"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -27,16 +27,29 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="25dp"
-            android:text="@string/ui_2e1ff6529d"
+            android:text="Выберите услугу"
             android:textColor="#E3DBC6"
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/serviceContainer"
+        <Button
+            android:id="@+id/buttonManicure"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:backgroundTint="#85865B"
+            android:text="Маникюр"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp" />
+
+        <Button
+            android:id="@+id/buttonPedicure"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#85865B"
+            android:text="Педикюр"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp" />
 
         <Button
             android:id="@+id/buttonAvailableDates"
@@ -44,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:backgroundTint="#85865B"
-            android:text="@string/ui_5b04817367"
+            android:text="Свободные окна"
             android:textColor="#FFFFFF"
             android:textSize="17sp" />
 
@@ -54,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:backgroundTint="#85865B"
-            android:text="@string/ui_9874f553b4"
+            android:text="Мои записи"
             android:textColor="#FFFFFF"
             android:textSize="17sp" />
 
@@ -64,7 +77,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:backgroundTint="#596044"
-            android:text="@string/ui_1a9fb1f3cf"
+            android:text="Назад"
             android:textColor="#FFFFFF"
             android:textSize="17sp" />
 
@@ -75,7 +88,7 @@
             android:layout_marginTop="32dp"
             android:layout_marginBottom="16dp"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/ui_9ab53b3ae9"
+            android:contentDescription="Прайс-лист"
             android:src="@drawable/price2" />
 
     </LinearLayout>
