@@ -191,5 +191,5 @@ jobs:
             echo "v1.0 already exists; refusing to overwrite."
             exit 1
           fi
-          gh release create v1.0 release/Beatysalon-release.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Beatysalon v1.0" --notes "Исходная версия учебного приложения автора, без изменения функциональности и интерфейса. Подписанный release APK; сборка, модульный тест и проверка подписи успешно выполнены. Android Lint: $LINT_RESULT. Чистая установка и запуск на эмуляторе: $EMULATOR_RESULT. Полный функциональный сценарий Firebase повторно не проверялся автоматически. Учебная база не предназначена для реальных персональных данных."
+          gh release create v1.0 release/Beatysalon-release.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Beatysalon v1.0" --notes "Исходная версия учебного приложения автора, без изменения функциональности и интерфейса. Подписанный release APK; сборка и проверка подписи успешно выполнены; модульные тесты в исходном проекте не реализованы. Android Lint: $LINT_RESULT. Чистая установка и запуск на эмуляторе: $EMULATOR_RESULT. Полный функциональный сценарий Firebase повторно не проверялся автоматически. Учебная база не предназначена для реальных персональных данных."
           gh release view v1.0 --repo "$GITHUB_REPOSITORY" --json tagName,url,assets
