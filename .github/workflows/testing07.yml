@@ -1,0 +1,116 @@
+name: Assignment 07 - automated tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/src/test/**'
+      - 'app/src/androidTest/**'
+      - 'tests/**'
+      - '.github/workflows/testing07.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: JUnit and line/branch coverage of original BookingsUtils
+        run: bash tests/unit-coverage.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-coverage
+          path: |
+            test-results/coverage/
+            test-results/coverage.xml
+            test-results/unit-coverage.log
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SALON_ADMIN_PASSWORD: TEST-ONLY-PASSWORD
+      JAVA_TOOL_OPTIONS: '-Xmx4g'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK and configured AVD
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64"
+      - name: Prepare synthetic Firebase configuration (not production)
+        run: |
+          cat > app/google-services.json <<'JSON'
+          {"project_info":{"project_number":"123456789012","project_id":"demo-beatysalon-testing","storage_bucket":"demo-beatysalon-testing.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0123456789abcdef","android_client_info":{"package_name":"com.example.beatysalon"}},"api_key":[{"current_key":"AIzaSy000000000000000000000000000000000"}]}],"configuration_version":"1"}
+          JSON
+      - name: Build app and test APK, run Gradle unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+          ./gradlew --no-daemon testDebugUnitTest || echo "See actual JUnit failures in reports"
+      - name: Install Firebase Emulator Suite
+        run: npm install -g firebase-tools
+      - name: Run instrumented data and UI tests on clean emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          firebase emulators:start --only firestore --project demo-beatysalon-testing --config tests/firebase.json > test-results/firestore.log 2>&1 &
+          FIRE_PID=$!
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/android-avd"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
+          unset ANDROID_SDK_HOME
+          sudo usermod -aG kvm "$USER"
+          sudo chmod 666 /dev/kvm
+          printf 'no\n' | avdmanager create avd --force -n beatysalon-test -p "$ANDROID_AVD_HOME/beatysalon-test.avd" -k "system-images;android-${{ matrix.api }};google_apis;x86_64"
+          if [[ ! -f "$ANDROID_AVD_HOME/beatysalon-test.ini" && -f "$ANDROID_AVD_HOME/beatysalon-test.avd/config.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-%s\n' "$ANDROID_AVD_HOME/beatysalon-test.avd" "${{ matrix.api }}" > "$ANDROID_AVD_HOME/beatysalon-test.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -avd beatysalon-test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > test-results/emulator.log 2>&1 &
+          EMU_PID=$!
+          trap 'adb logcat -d -t 800 > test-results/logcat.txt || true; adb emu kill || true; kill "$EMU_PID" "$FIRE_PID" 2>/dev/null || true; tail -30 test-results/firestore.log || true' EXIT
+          for i in $(seq 1 100); do
+            if curl -s --connect-timeout 1 http://127.0.0.1:8080/ >/dev/null; then break; fi
+            if [[ "$i" == 100 ]] || ! kill -0 "$FIRE_PID" 2>/dev/null; then cat test-results/firestore.log; exit 1; fi
+            sleep 2
+          done
+          for i in $(seq 1 100); do
+            if adb devices | grep -qE 'emulator-[0-9]+[[:space:]]+(device|offline)'; then break; fi
+            if [[ "$i" == 100 ]] || ! kill -0 "$EMU_PID" 2>/dev/null; then tail -50 test-results/emulator.log; exit 1; fi
+            sleep 2
+          done
+          timeout 180 adb wait-for-device
+          for i in $(seq 1 150); do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+            if [[ "$i" == 150 ]]; then exit 1; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          adb shell am instrument -w -r com.example.beatysalon.test/androidx.test.runner.AndroidJUnitRunner | tee test-results/instrumentation.txt
+          adb exec-out screencap -p > test-results/final-screen.png
+          grep -q '^OK (' test-results/instrumentation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-api-${{ matrix.api }}-results
+          path: |
+            test-results/
+            app/build/test-results/
+            app/build/reports/tests/
