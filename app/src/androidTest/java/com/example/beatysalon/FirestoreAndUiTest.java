@@ -17,7 +17,8 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.Assert.*;
-import static androidx.test.espresso.Espresso.*;
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.action.ViewActions.*;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
@@ -134,7 +135,7 @@ public class FirestoreAndUiTest {
         try (ActivityScenario<AdminActivity> sc=ActivityScenario.launch(AdminActivity.class)) {
             onView(withId(R.id.buttonAddTime)).perform(click());
             onView(withHint("Дата, например 2.11.2026")).perform(replaceText(DATE));
-            onView(withHint("Время, например 7:00")).perform(replaceText(TIME),closeSoftKeyboard());
+            onView(withHint("Время, например 7:00")).perform(replaceText(TIME),androidx.test.espresso.action.ViewActions.closeSoftKeyboard());
             onView(withText("Добавить")).perform(click());
             eventually(()->all("available_slots").size()==1);
             onView(withId(R.id.buttonDeleteTime)).perform(click());
